@@ -4,13 +4,11 @@ function Header() {
   const [task, setTask] = useState("");
   const [disc, setDisc] = useState("");
 
-  // Load from localStorage only once (prevents wiping on refresh)
   const [tadi, setTadi] = useState(() => {
     const saved = localStorage.getItem("todos");
     return saved ? JSON.parse(saved) : [];
   });
 
-  // Save todos whenever they change
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(tadi));
   }, [tadi]);
@@ -18,71 +16,96 @@ function Header() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!task.trim()) {
-      alert("Title is required");
-      return;
-    }
+    if (!task.trim()) return alert("Title is required");
+    if (!disc.trim()) return alert("Description is required");
 
-    if (!disc.trim()) {
-      alert("Description is required");
-      return;
-    }
+    setTadi((prev) => [
+      ...prev,
+      {
+        task,
+        disc,
+        createdAt: new Date().toLocaleString(),
+      },
+    ]);
 
-    setTadi((prev) => [...prev, { task, disc }]);
     setTask("");
     setDisc("");
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center px-6 py-10">
+    <div className="min-h-screen w-full bg-gradient-to-b from-slate-900 via-indigo-900 to-purple-900 px-6 py-10 flex justify-center">
       <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-10">
 
-        {/* FORM */}
-        <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-2xl shadow-2xl p-8 hover:shadow-3xl transition-all duration-300">
-          <h2 className="text-white text-3xl font-bold mb-6">
-            Add New Task
+        {/* FORM CARD */}
+        <div className="bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl rounded-3xl p-8">
+          <h2 className="text-white text-4xl font-extrabold mb-3">
+            Create Task
           </h2>
+          <p className="text-white/70 mb-6">
+            Add title and description — keep track of what matters ✨
+          </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <input
-              type="text"
-              value={task}
-              onChange={(e) => setTask(e.target.value)}
-              placeholder="Enter your task"
-              className="w-full px-5 py-3 rounded-xl bg-white/80 border border-white/50 outline-none focus:ring-4 focus:ring-purple-300"
-            />
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label className="text-white/80 text-sm mb-2 block">
+                Task Title
+              </label>
+              <input
+                type="text"
+                value={task}
+                onChange={(e) => setTask(e.target.value)}
+                placeholder="Eg: Complete Assignment..."
+                className="w-full px-5 py-3 rounded-xl bg-white/90 border border-white/60 outline-none focus:ring-4 focus:ring-indigo-300"
+              />
+            </div>
 
-            <textarea
-              value={disc}
-              onChange={(e) => setDisc(e.target.value)}
-              placeholder="Detail description of task"
-              rows="5"
-              className="w-full px-5 py-3 rounded-xl bg-white/80 border border-white/50 outline-none focus:ring-4 focus:ring-pink-300"
-            />
+            <div>
+              <label className="text-white/80 text-sm mb-2 block">
+                Description
+              </label>
+              <textarea
+                value={disc}
+                onChange={(e) => setDisc(e.target.value)}
+                placeholder="Explain the task in few lines…"
+                rows="5"
+                className="w-full px-5 py-3 rounded-xl bg-white/90 border border-white/60 outline-none focus:ring-4 focus:ring-purple-300"
+              />
+            </div>
 
-            <button className="w-full py-3 rounded-xl bg-black text-white font-semibold hover:scale-105 active:scale-95 transition-all">
-              Submit
+            <button className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all active:scale-95">
+              Add Task
             </button>
           </form>
         </div>
 
         {/* TASK LIST */}
-        <div className="overflow-y-auto max-h-[70vh] space-y-6">
+        <div className="space-y-5 overflow-y-auto max-h-[75vh] pr-2">
+          <h3 className="text-white text-3xl font-bold">Your Tasks</h3>
+
+          {tadi.length === 0 && (
+            <div className="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-6 text-white/80 text-lg">
+              No tasks yet — start adding some ✨
+            </div>
+          )}
+
           {tadi.map((item, index) => (
             <div
               key={index}
-              className="bg-white/25 backdrop-blur-md border border-white/30 rounded-xl p-6 text-white shadow-xl hover:scale-[1.02] hover:shadow-2xl transition-all"
+              className="bg-white/15 backdrop-blur-xl border border-white/30 rounded-2xl p-6 shadow-xl hover:scale-[1.01] transition-all"
             >
-              <h1 className="text-3xl font-bold mb-2">{item.task}</h1>
-              <p className="text-lg opacity-90">{item.disc}</p>
+              <div className="flex justify-between items-start mb-2">
+                <h1 className="text-2xl font-bold text-white">
+                  {item.task}
+                </h1>
+
+                <span className="text-xs text-white/60">
+                  {item.createdAt}
+                </span>
+              </div>
+
+              <p className="text-white/80">{item.disc}</p>
             </div>
           ))}
-
-          {tadi.length === 0 && (
-            <p className="text-white/80 text-lg">
-              No tasks yet — add one ✨
-            </p>
-          )}
         </div>
       </div>
     </div>
